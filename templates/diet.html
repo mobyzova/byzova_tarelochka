@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Мой рацион — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section__header reveal">
+        <span class="section__label">Дневник питания</span>
+        <h2 class="section__title">Мой рацион</h2>
+        <p class="section__desc">Отслеживайте потребление калорий и питательных веществ</p>
+    </div>
+    
+    <div class="stats-grid" id="statsGrid">
+    </div>
+    
+    <div class="actions-bar">
+        <button class="btn btn--primary" onclick="refreshDiet()">
+            <i class="fas fa-sync-alt"></i> Обновить
+        </button>
+        <button class="btn" onclick="clearDiet()" style="background: #dc3545; color: white;">
+            <i class="fas fa-trash-alt"></i> Очистить рацион
+        </button>
+    </div>
+    
+    <div class="meals-list" id="mealsList">
+        <div class="loading-spinner">Загрузка...</div>
+    </div>
+</section>
+
+<script>
+async function refreshDiet() {
+    try {
+        const response = await fetch('/api/diet_stats');
+        const data = await response.json();
+        
+        // Обновляем статистику
+        document.getElementById('statsGrid').innerHTML = `
+            <div class="stats-grid__container">
+                <div class="stat-card">
+                    <div class="stat-card__icon"><i class="fas fa-utensils"></i></div>
+                    <div class="stat-card__value">${data.total_meals}</div>
+                    <div class="stat-card__label">Приемов пищи</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__icon"><i class="fas fa-fire"></i></div>
+                    <div class="stat-card__value">${data.total_calories} / ${data.daily_goals.calories}</div>
+                    <div class="stat-card__label">Калории (${data.progress.calories_percent}%)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${data.progress.calories_percent}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__icon"><i class="fas fa-egg"></i></div>
+                    <div class="stat-card__value">${data.total_protein} / ${data.daily_goals.protein}г</div>
+                    <div class="stat-card__label">Белки (${data.progress.protein_percent}%)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${data.progress.protein_percent}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__icon"><i class="fas fa-bread-slice"></i></div>
+                    <div class="stat-card__value">${data.total_carbs} / ${data.daily_goals.carbs}г</div>
+                    <div class="stat-card__label">Углеводы (${data.progress.carbs_percent}%)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${data.progress.carbs_percent}%"></div></div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-card__icon"><i class="fas fa-oil-can"></i></div>
+                    <div class="stat-card__value">${data.total_fat} / ${data.daily_goals.fat}г</div>
+                    <div class="stat-card__label">Жиры (${data.progress.fat_percent}%)</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${data.progress.fat_percent}%"></div></div>
+                </div>
+            </div>
+        `;
+
+        // Обновляем список приемов пищи
+        if (data.meals && data.meals.length > 0) {
+            let mealsHtml = '<h3 class="meals-title"><i class="fas fa-history"></i> История приемов пищи</h3><div class="meals-timeline">';
+            data.meals.forEach(meal => {
+                mealsHtml += `
+                    <div class="meal-card">
+                        <div class="meal-card__time"><i class="far fa-clock"></i> ${meal.time}</div>
+                        <div class="meal-card__name">${meal.name.replace(/_/g, ' ').toUpperCase()}</div>
+                        <div class="meal-card__nutrition">
+                            <span><i class="fas fa-fire"></i> ${meal.calories} ккал</span>
+                            <span><i class="fas fa-egg"></i> ${meal.protein}г</span>
+                            <span><i class="fas fa-bread-slice"></i> ${meal.carbs}г</span>
+                            <span><i class="fas fa-oil-can"></i> ${meal.fat}г</span>
+                            <span><i class="fas fa-star"></i> ${meal.health_score}/10</span>
+                        </div>
+                    </div>
+                `;
+            });
+            mealsHtml += '</div>';
+            document.getElementById('mealsList').innerHTML = mealsHtml;
+        } else {
+            document.getElementById('mealsList').innerHTML = '<div class="empty-state"><i class="fas fa-utensils"></i> Нет добавленных приемов пищи. Загрузите фото еды!</div>';
+        }
+
+        updateSidebarStats();
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('mealsList').innerHTML = '<div class="error-state"><i class="fas fa-exclamation-triangle"></i> Ошибка загрузки данных</div>';
+    }
+}
+
+async function clearDiet() {
+    if (!confirm('Вы уверены, что хотите очистить весь рацион?')) return;
+
+    try {
+        await fetch('/api/clear_diet', { method: 'POST' });
+        refreshDiet();
+    } catch (error) {
+        alert('Ошибка: ' + error.message);
+    }
+}
+
+refreshDiet();
+</script>
+
+<style>
+.stats-grid__container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    text-align: center;
+    box-shadow: var(--shadow-card);
+}
+.stat-card__icon { font-size: 2rem; margin-bottom: 0.5rem; }
+.stat-card__icon i { color: var(--terracotta); }
+.stat-card__value { font-size: 1.5rem; font-weight: 700; color: var(--terracotta); }
+.stat-card__label { font-size: 0.85rem; color: var(--navy-light); margin-top: 0.25rem; }
+.progress-bar {
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+}
+.progress-fill {
+    background: var(--sage);
+    height: 100%;
+    transition: width 0.3s;
+}
+.actions-bar {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+.meals-title {
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+    color: var(--navy);
+    font-family: var(--font-heading);
+}
+.meals-title i {
+    color: var(--terracotta);
+    margin-right: 0.5rem;
+}
+.meal-card {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius-md);
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    box-shadow: var(--shadow-card);
+}
+.meal-card__time { font-size: 0.85rem; color: var(--sage); }
+.meal-card__time i { margin-right: 0.3rem; }
+.meal-card__name { font-weight: 700; color: var(--navy); }
+.meal-card__nutrition { display: flex; gap: 1rem; font-size: 0.85rem; flex-wrap: wrap; }
+.meal-card__nutrition span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.empty-state, .error-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: var(--radius-lg);
+    color: var(--navy-light);
+}
+.empty-state i, .error-state i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.meals-title {
+    margin-bottom: 1.5rem;
+}
+
+.stat-card__icon i { color: var(--terracotta); }
+</style>
+{% endblock %}

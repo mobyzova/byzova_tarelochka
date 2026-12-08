@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Тарелочка — Главная{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero">
+    <div class="hero__content">
+        <div class="hero__badge reveal">Ваш персональный диетолог</div>
+        <h1 class="hero__title reveal reveal-delay-1">
+            Питайтесь <em>правильно</em><br>с Тарелочкой
+        </h1>
+        <p class="hero__subtitle reveal reveal-delay-2">
+            Анализируйте питание, получайте AI рекомендации, находите идеальные рецепты
+            и достигайте своих целей с нашим умным помощником.
+        </p>
+        <div class="hero__actions reveal reveal-delay-3">
+            <a href="{{ url_for('analyze_page') }}" class="btn btn--primary">Начать анализ</a>
+            <a href="{{ url_for('recipes_page') }}" class="btn btn--outline">Подобрать рецепты</a>
+        </div>
+    </div>
+    
+    <div class="hero__deco" aria-hidden="true">
+        <div class="scoop scoop--strawberry"></div>
+        <div class="scoop scoop--mint"></div>
+        <div class="scoop scoop--vanilla"></div>
+    </div>
+</section>
+
+<section class="section features" id="features">
+    <div class="section__header reveal">
+        <span class="section__label">Возможности</span>
+        <h2 class="section__title">Всё для здорового питания</h2>
+        <p class="section__desc">Интеллектуальные инструменты для контроля вашего рациона</p>
+    </div>
+    
+    <div class="features__grid">
+        <div class="feature-card reveal">
+            <div class="feature-card__icon feature-icon--terracotta"><i class="fas fa-camera"></i></div>
+            <h3 class="feature-card__title">Анализ по фото</h3>
+            <p class="feature-card__desc">Сфотографируйте еду, и нейросеть определит блюдо, калории и питательные вещества.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-1">
+            <div class="feature-card__icon feature-icon--sage"><i class="fas fa-chart-line"></i></div>
+            <h3 class="feature-card__title">Дневник питания</h3>
+            <p class="feature-card__desc">Ведите учет приемов пищи, отслеживайте прогресс к дневным нормам.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+            <div class="feature-card__icon feature-icon--navy"><i class="fas fa-robot"></i></div>
+            <h3 class="feature-card__title">AI Рекомендации</h3>
+            <p class="feature-card__desc">Персональные советы от искусственного интеллекта на основе вашего рациона.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+            <div class="feature-card__icon feature-icon--terracotta"><i class="fas fa-book-open"></i></div>
+            <h3 class="feature-card__title">Подбор рецептов</h3>
+            <p class="feature-card__desc">Находите блюда по калориям и доступным ингредиентам.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section section--alt">
+    <div class="stats-preview">
+        <div class="stats-preview__content reveal">
+            <span class="section__label">Ваш прогресс</span>
+            <h2 class="section__title">Следите за питанием</h2>
+            <p class="section__desc">Добавляйте приемы пищи и получайте мгновенную обратную связь</p>
+            <div class="stats-preview__grid" id="previewStats">
+                <div class="stat-circle">
+                    <svg viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#e0e0e0" stroke-width="8"/>
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="#E07A5F" stroke-width="8" stroke-dasharray="283" stroke-dashoffset="283" id="caloriesCircle"/>
+                    </svg>
+                    <div class="stat-circle__inner">
+                        <span class="stat-circle__value" id="previewCalories">0</span>
+                        <span class="stat-circle__label">ккал</span>
+                    </div>
+                </div>
+                <div class="stat-card-sm">
+                    <span class="stat-card-sm__value" id="previewMeals">0</span>
+                    <span class="stat-card-sm__label">приемов</span>
+                </div>
+                <div class="stat-card-sm">
+                    <span class="stat-card-sm__value" id="previewProtein">0</span>
+                    <span class="stat-card-sm__label">белков, г</span>
+                </div>
+            </div>
+            <a href="{{ url_for('diet_page') }}" class="btn btn--sage">Перейти к рациону</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

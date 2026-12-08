@@ -4,46 +4,63 @@ from typing import List, Dict, Any, Optional
 import pandas as pd
 import sys
 
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+# Добавляем путь к модулю recipe_recommender
+sys.path.insert(0, r'E:\tarelochka\byzova_kalashnikova_tarelochka\recipe_recommender')
+
 
 class RecipeRecommendationService:
-    def __init__(self, model_path='./models'):
-        self.model_path = model_path
+    def __init__(self, model_path=None):
+        # Абсолютные пути к папкам проекта
+        self.project_root = r'E:\tarelochka\byzova_kalashnikova_tarelochka'
+
+        if model_path is None:
+            self.model_path = os.path.join(self.project_root, 'models')
+        else:
+            self.model_path = model_path
+
+        self.preprocessed_path = os.path.join(self.project_root, 'preprocessed')
         self.recommender = None
         self.recipes = None
         self.ingredient_mlb = None
         self.loaded = False
         self.load_error = None
+        self.simple_mode = False
 
         self.load_models()
 
     def load_models(self):
         try:
-            preprocessed_path = './preprocessed'
-            model_path = self.model_path
+            print(f"Поиск preprocessed в: {self.preprocessed_path}")
+            print(f"Поиск моделей в: {self.model_path}")
 
-            if not os.path.exists(preprocessed_path):
-                self.load_error = f"Папка {preprocessed_path} не найдена"
+            if not os.path.exists(self.preprocessed_path):
+                self.load_error = f"Папка {self.preprocessed_path} не найдена"
+                print(self.load_error)
                 return
 
-            recipes_file = os.path.join(preprocessed_path, 'recipes_processed.pkl')
+            recipes_file = os.path.join(self.preprocessed_path, 'recipes_processed.pkl')
             if not os.path.exists(recipes_file):
                 self.load_error = f"Файл {recipes_file} не найден"
+                print(self.load_error)
                 return
 
             self.recipes = pd.read_pickle(recipes_file)
+            print(f"Загружено рецептов: {len(self.recipes)}")
 
             required_columns = ['id', 'name', 'calories', 'cleaned_ingredients']
             missing_columns = [col for col in required_columns if col not in self.recipes.columns]
             if missing_columns:
                 self.load_error = f"Отсутствуют колонки: {missing_columns}"
+                print(self.load_error)
                 return
 
-            mlb_file = os.path.join(preprocessed_path, 'ingredient_mlb.pkl')
+            mlb_file = os.path.join(self.preprocessed_path, 'ingredient_mlb.pkl')
             if os.path.exists(mlb_file):
                 with open(mlb_file, 'rb') as f:
                     self.ingredient_mlb = pickle.load(f)
+                print("MultiLabelBinarizer загружен")
             else:
+                print("Файл ingredient_mlb.pkl не найден, создаем временный список ингредиентов")
                 from collections import Counter
                 all_ingredients = []
                 for ingredients in self.recipes['cleaned_ingredients'].head(1000):
@@ -52,10 +69,12 @@ class RecipeRecommendationService:
                 ingredient_counts = Counter(all_ingredients)
                 self.top_ingredients = [ing for ing, _ in ingredient_counts.most_common(1000)]
 
-            model_file = os.path.join(model_path, 'recipe_recommender_model.h5')
+            model_file = os.path.join(self.model_path, 'recipe_recommender_model.h5')
+            print(f"Поиск модели: {model_file}")
 
             if not os.path.exists(model_file):
                 self.simple_mode = True
+                print("Модель не найдена, работаем в упрощенном режиме")
             else:
                 self.simple_mode = False
                 try:
@@ -67,20 +86,24 @@ class RecipeRecommendationService:
                         sample_vector = self.recipes['ingredient_vector'].iloc[0]
                         num_ingredients = len(sample_vector)
                         self.recommender.num_ingredients = num_ingredients
+                        print(f"Количество ингредиентов: {num_ingredients}")
 
-                    self.recommender.load_model(model_path)
-
+                    self.recommender.load_model(self.model_path)
                     self.recommender.recipes = self.recipes
                     self.recommender.ingredient_mlb = self.ingredient_mlb
+                    print("Модель рецептов загружена успешно")
 
                 except Exception as e:
                     self.simple_mode = True
+                    print(f"Ошибка загрузки модели: {e}")
 
             self.loaded = True
+            print("Сервис рекомендаций загружен успешно!")
 
         except Exception as e:
             self.load_error = str(e)
             self.loaded = False
+            print(f"Ошибка загрузки: {e}")
 
     def get_available_ingredients(self, top_n=200) -> List[Dict]:
         if not self.loaded:
@@ -106,6 +129,7 @@ class RecipeRecommendationService:
                 return [{'name': name, 'count': count} for name, count in top_ingredients]
 
         except Exception as e:
+            print(f"Ошибка получения ингредиентов: {e}")
             return []
 
     def get_recommendations_by_calories(self, target_calories: int,
@@ -129,6 +153,7 @@ class RecipeRecommendationService:
             return recommendations
 
         except Exception as e:
+            print(f"Ошибка получения рекомендаций по калориям: {e}")
             return self._get_simple_calorie_recommendations(target_calories, max_results)
 
     def _get_simple_calorie_recommendations(self, target_calories: int,
@@ -167,6 +192,7 @@ class RecipeRecommendationService:
             return recommendations
 
         except Exception as e:
+            print(f"Ошибка в _get_simple_calorie_recommendations: {e}")
             return []
 
     def get_recommendations_by_ingredients(self, ingredients: List[str],
@@ -189,6 +215,7 @@ class RecipeRecommendationService:
             return recommendations
 
         except Exception as e:
+            print(f"Ошибка получения рекомендаций по ингредиентам: {e}")
             return self._get_simple_ingredient_recommendations(ingredients, max_results, min_match_percentage)
 
     def _get_simple_ingredient_recommendations(self, ingredients: List[str],
@@ -240,6 +267,7 @@ class RecipeRecommendationService:
             return recommendations[:max_results]
 
         except Exception as e:
+            print(f"Ошибка в _get_simple_ingredient_recommendations: {e}")
             return []
 
     def get_hybrid_recommendations(self, target_calories: int,
@@ -265,6 +293,7 @@ class RecipeRecommendationService:
             return recommendations
 
         except Exception as e:
+            print(f"Ошибка в гибридных рекомендациях: {e}")
             return self._get_simple_hybrid_recommendations(target_calories, ingredients, max_results)
 
     def _get_simple_hybrid_recommendations(self, target_calories: int,
@@ -336,13 +365,26 @@ class RecipeRecommendationService:
         return filtered
 
     def test_service(self):
+        print("ТЕСТ СЕРВИСА РЕКОМЕНДАЦИЙ")
         print(f"Статус загрузки: {'Загружен' if self.loaded else 'Не загружен'}")
         if self.load_error:
             print(f"Ошибка загрузки: {self.load_error}")
+        else:
+            print("Ошибок загрузки нет")
 
         if self.loaded:
             print(f"Количество рецептов: {len(self.recipes)}")
+            print(f"Режим: {'Упрощенный' if self.simple_mode else 'Полный (с моделью)'}")
             print(f"Загружена модель: {'Да' if self.recommender else 'Нет'}")
+
+            # Проверяем наличие обязательных колонок
+            required_cols = ['id', 'name', 'calories', 'cleaned_ingredients']
+            for col in required_cols:
+                if col in self.recipes.columns:
+                    print(f"Колонка '{col}' присутствует")
+                else:
+                    print(f"Колонка '{col}' отсутствует")
+        print("=" * 50)
 
 
 if __name__ == "__main__":

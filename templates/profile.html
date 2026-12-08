@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+
+{% block title %}Профиль — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="section profile">
+    <div class="section__header reveal">
+        <span class="section__label">Личные данные</span>
+        <h2 class="section__title">Мой профиль</h2>
+        <p class="section__desc">Настройте параметры для персонализированных рекомендаций</p>
+    </div>
+    
+    <div class="profile__layout">
+        <!-- Вкладки -->
+        <div class="profile-tabs">
+            <button class="profile-tab active" data-tab="personal">
+                <i class="fas fa-user"></i> Личные данные
+            </button>
+            <button class="profile-tab" data-tab="goals">
+                <i class="fas fa-bullseye"></i> Цели
+            </button>
+            <button class="profile-tab" data-tab="preferences">
+                <i class="fas fa-heart"></i> Предпочтения
+            </button>
+        </div>
+        
+        <div class="profile-panel active" id="panel-personal">
+            <form id="personalForm">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Пол <span class="required">*</span></label>
+                        <select id="gender" class="form-control">
+                            <option value="мужской">Мужской</option>
+                            <option value="женский">Женский</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Возраст (лет) <span class="required">*</span></label>
+                        <input type="number" id="age" class="form-control" min="1" max="120">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Рост (см) <span class="required">*</span></label>
+                        <input type="number" id="height" class="form-control" min="50" max="250">
+                    </div>
+                    <div class="form-group">
+                        <label>Вес (кг) <span class="required">*</span></label>
+                        <input type="number" id="weight" class="form-control" min="20" max="300">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Уровень активности <span class="required">*</span></label>
+                    <select id="activity" class="form-control">
+                        <option value="сидячий">Сидячий (офисная работа, мало движения)</option>
+                        <option value="легкая">Легкая активность (прогулки, легкие тренировки 1-3 раза/нед)</option>
+                        <option value="умеренная">Умеренная активность (тренировки 3-5 раз/нед)</option>
+                        <option value="высокая">Высокая активность (ежедневные тренировки)</option>
+                        <option value="очень высокая">Очень высокая (физическая работа + тренировки)</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="profile-panel" id="panel-goals">
+            <form id="goalsForm">
+                <div class="form-group">
+                    <label>Основная цель <span class="required">*</span></label>
+                    <select id="goal" class="form-control">
+                        <option value="похудение">Похудение (дефицит калорий)</option>
+                        <option value="поддержание">Поддержание веса</option>
+                        <option value="набор массы">Набор мышечной массы</option>
+                        <option value="здоровое питание">Здоровое питание</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Целевой вес (кг)</label>
+                    <input type="number" id="targetWeight" class="form-control" min="30" max="250">
+                    <small class="form-hint">К какому весу вы стремитесь?</small>
+                </div>
+                
+                <div class="form-group">
+                    <label>Соотношение БЖУ (%)</label>
+                    <div class="bju-sliders">
+                        <div class="bju-item">
+                            <label>Белки: <span id="proteinPercent">30</span>%</label>
+                            <input type="range" id="proteinRatio" min="10" max="50" value="30" step="5">
+                        </div>
+                        <div class="bju-item">
+                            <label>Жиры: <span id="fatPercent">30</span>%</label>
+                            <input type="range" id="fatRatio" min="10" max="50" value="30" step="5">
+                        </div>
+                        <div class="bju-item">
+                            <label>Углеводы: <span id="carbsPercent">40</span>%</label>
+                            <input type="range" id="carbsRatio" min="20" max="70" value="40" step="5">
+                        </div>
+                    </div>
+                    <small class="form-hint">Сумма должна быть 100%</small>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="profile-panel" id="panel-preferences">
+            <form id="preferencesForm">
+                <div class="form-group">
+                    <label>Тип питания</label>
+                    <select id="dietType" class="form-control">
+                        <option value="стандартное">Стандартное (без ограничений)</option>
+                        <option value="вегетарианское">Вегетарианское (без мяса)</option>
+                        <option value="веганское">Веганское (без продуктов животного происхождения)</option>
+                        <option value="кето">Кето (низкоуглеводное)</option>
+                        <option value="палео">Палео</option>
+                        <option value="средиземноморское">Средиземноморское</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Сложность рецептов</label>
+                    <select id="difficulty" class="form-control">
+                        <option value="легкая">Легкая (быстро и просто)</option>
+                        <option value="средняя">Средняя</option>
+                        <option value="сложная">Сложная (для опытных)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Доступность ингредиентов</label>
+                    <select id="availability" class="form-control">
+                        <option value="обычные">Обычные (супермаркет)</option>
+                        <option value="сезонные">Сезонные</option>
+                        <option value="экзотические">Экзотические (специализированные магазины)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Аллергии и ограничения</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="gluten"> Без глютена</label>
+                        <label><input type="checkbox" value="lactose"> Без лактозы</label>
+                        <label><input type="checkbox" value="nuts"> Без орехов</label>
+                        <label><input type="checkbox" value="eggs"> Без яиц</label>
+                        <label><input type="checkbox" value="seafood"> Без морепродуктов</label>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn btn--primary">Сохранить изменения</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="metrics-card reveal">
+        <div class="metrics-card__header">
+            <span class="section__label">Ваши нормы</span>
+            <h3>Рассчитанные рекомендации</h3>
+        </div>
+        <div class="metrics-grid" id="metricsGrid">
+        </div>
+    </div>
+</section>
+
+<script>
+// Загрузка профиля
+async function loadProfile() {
+    try {
+        const response = await fetch('/api/user_profile');
+        const profile = await response.json();
+        
+        // Личные данные
+        document.getElementById('gender').value = profile.personal?.пол || 'женский';
+        document.getElementById('age').value = profile.personal?.возраст || 25;
+        document.getElementById('height').value = profile.personal?.рост || 170;
+        document.getElementById('weight').value = profile.personal?.вес || 65;
+        document.getElementById('activity').value = profile.personal?.уровень_активности || 'умеренная';
+        
+        // Цели
+        document.getElementById('goal').value = profile.personal?.цель || 'поддержание';
+        document.getElementById('targetWeight').value = profile.personal?.целевой_вес || 65;
+        
+        if (profile.personal?.соотношение_бжу) {
+            document.getElementById('proteinRatio').value = profile.personal.соотношение_бжу.белки || 30;
+            document.getElementById('fatRatio').value = profile.personal.соотношение_бжу.жиры || 30;
+            document.getElementById('carbsRatio').value = profile.personal.соотношение_бжу.углеводы || 40;
+            updateBjuDisplay();
+        }
+        
+        // Предпочтения
+        document.getElementById('dietType').value = profile.ограничения?.тип_питания || 'стандартное';
+        document.getElementById('difficulty').value = profile.предпочтения?.сложность_рецептов || 'средняя';
+        document.getElementById('availability').value = profile.предпочтения?.доступность_ингредиентов || 'обычные';
+        
+        // Обновляем метрики
+        updateMetrics(profile.рассчитанные_метрики);
+        
+    } catch (error) {
+        console.error('Ошибка загрузки профиля:', error);
+    }
+}
+
+function updateBjuDisplay() {
+    const protein = document.getElementById('proteinRatio').value;
+    const fat = document.getElementById('fatRatio').value;
+    const carbs = document.getElementById('carbsRatio').value;
+    
+    document.getElementById('proteinPercent').textContent = protein;
+    document.getElementById('fatPercent').textContent = fat;
+    document.getElementById('carbsPercent').textContent = carbs;
+    
+    let sum = parseInt(protein) + parseInt(fat) + parseInt(carbs);
+    if (sum !== 100) {
+        const newCarbs = 100 - protein - fat;
+        document.getElementById('carbsRatio').value = newCarbs;
+        document.getElementById('carbsPercent').textContent = newCarbs;
+    }
+}
+
+document.getElementById('proteinRatio').addEventListener('input', updateBjuDisplay);
+document.getElementById('fatRatio').addEventListener('input', updateBjuDisplay);
+document.getElementById('carbsRatio').addEventListener('input', updateBjuDisplay);
+
+function updateMetrics(metrics) {
+    if (!metrics) return;
+    
+    document.getElementById('metricsGrid').innerHTML = `
+        <div class="metric-item">
+            <div class="metric-value">${metrics.основной_обмен || 0}</div>
+            <div class="metric-label">Основной обмен (ккал/день)</div>
+        </div>
+        <div class="metric-item">
+            <div class="metric-value">${metrics.суточная_потребность || 0}</div>
+            <div class="metric-label">Суточная потребность (ккал)</div>
+        </div>
+        <div class="metric-item">
+            <div class="metric-value">${metrics.дневные_калории || 0}</div>
+            <div class="metric-label">Рекомендуемые калории</div>
+        </div>
+        <div class="metric-item">
+            <div class="metric-value">${metrics.дневные_белки || 0} г</div>
+            <div class="metric-label">Белки</div>
+        </div>
+        <div class="metric-item">
+            <div class="metric-value">${metrics.дневные_углеводы || 0} г</div>
+            <div class="metric-label">Углеводы</div>
+        </div>
+        <div class="metric-item">
+            <div class="metric-value">${metrics.дневные_жиры || 0} г</div>
+            <div class="metric-label">Жиры</div>
+        </div>
+    `;
+}
+
+document.getElementById('personalForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+        personal: {
+            пол: document.getElementById('gender').value,
+            возраст: parseInt(document.getElementById('age').value),
+            рост: parseInt(document.getElementById('height').value),
+            вес: parseInt(document.getElementById('weight').value),
+            уровень_активности: document.getElementById('activity').value
+        }
+    };
+    
+    try {
+        const response = await fetch('/api/user_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Профиль успешно обновлен!');
+            updateMetrics(result.profile.рассчитанные_метрики);
+            updateSidebarStats();
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    } catch (error) {
+        alert('Ошибка сохранения: ' + error.message);
+    }
+});
+
+document.getElementById('goalsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const data = {
+        personal: {
+            цель: document.getElementById('goal').value,
+            целевой_вес: parseInt(document.getElementById('targetWeight').value),
+            соотношение_бжу: {
+                белки: parseInt(document.getElementById('proteinRatio').value),
+                жиры: parseInt(document.getElementById('fatRatio').value),
+                углеводы: parseInt(document.getElementById('carbsRatio').value)
+            }
+        }
+    };
+    
+    try {
+        const response = await fetch('/api/user_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Цели успешно обновлены!');
+            updateMetrics(result.profile.рассчитанные_метрики);
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    } catch (error) {
+        alert('Ошибка сохранения: ' + error.message);
+    }
+});
+
+document.getElementById('preferencesForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const allergies = [];
+    document.querySelectorAll('#panel-preferences .checkbox-group input:checked').forEach(cb => {
+        allergies.push(cb.value);
+    });
+    
+    const data = {
+        restrictions: {
+            тип_питания: document.getElementById('dietType').value,
+            медицинские_показания: allergies
+        },
+        preferences: {
+            сложность_рецептов: document.getElementById('difficulty').value,
+            доступность_ингредиентов: document.getElementById('availability').value
+        }
+    };
+    
+    try {
+        const response = await fetch('/api/user_profile', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+            alert('Предпочтения сохранены!');
+        } else {
+            alert('Ошибка: ' + result.error);
+        }
+    } catch (error) {
+        alert('Ошибка сохранения: ' + error.message);
+    }
+});
+
+document.querySelectorAll('.profile-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+        const tabId = tab.dataset.tab;
+        
+        document.querySelectorAll('.profile-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.profile-panel').forEach(p => p.classList.remove('active'));
+        
+        tab.classList.add('active');
+        document.getElementById(`panel-${tabId}`).classList.add('active');
+    });
+});
+
+// Загрузка профиля при старте
+loadProfile();
+</script>
+
+<style>
+.profile__layout {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-card);
+}
+
+.profile-tabs {
+    display: flex;
+    background: var(--navy);
+    gap: 4px;
+}
+
+.profile-tab {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: rgba(255,255,255,0.7);
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.profile-tab:hover {
+    background: rgba(255,255,255,0.2);
+    color: white;
+}
+
+.profile-tab.active {
+    background: var(--terracotta);
+    color: white;
+}
+
+.profile-panel {
+    display: none;
+    padding: 2rem;
+}
+
+.profile-panel.active {
+    display: block;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: var(--navy);
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--terracotta);
+}
+
+.required {
+    color: var(--terracotta);
+}
+
+.form-hint {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--navy-light);
+    margin-top: 0.25rem;
+}
+
+.bju-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.bju-item label {
+    font-weight: normal;
+    margin-bottom: 0.25rem;
+}
+
+.bju-item input {
+    width: 100%;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.checkbox-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: normal;
+    cursor: pointer;
+}
+
+.form-actions {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+}
+
+.metrics-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: var(--shadow-card);
+}
+
+.metrics-card__header {
+    margin-bottom: 1.5rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+}
+
+.metric-item {
+    text-align: center;
+    padding: 1rem;
+    background: var(--cream);
+    border-radius: var(--radius-md);
+}
+
+.metric-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--terracotta);
+}
+
+.metric-label {
+    font-size: 0.8rem;
+    color: var(--navy-light);
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+    .profile-tab {
+        padding: 0.75rem;
+        font-size: 0.85rem;
+    }
+    .metrics-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+{% endblock %}

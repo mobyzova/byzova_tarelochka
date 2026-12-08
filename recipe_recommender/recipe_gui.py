@@ -1,6 +1,9 @@
 import customtkinter as ctk
 from tkinter import messagebox
 import threading
+import os
+
+
 class RecipeRecommendationDialog:
     def __init__(self, parent, recipe_service):
         self.parent = parent
@@ -9,6 +12,13 @@ class RecipeRecommendationDialog:
         self.recommendations = []
         self.selected_ingredients = []
         self.available_ingredients_cache = []
+
+        # Проверяем, что сервис загружен перед открытием диалога
+        if not self.recipe_service or not self.recipe_service.loaded:
+            error_msg = self.recipe_service.load_error if self.recipe_service else "Сервис не инициализирован"
+            messagebox.showerror("Ошибка", f"Сервис рекомендаций не загружен:\n{error_msg}")
+            return
+
         self.setup_dialog()
 
     def setup_dialog(self):
@@ -238,13 +248,13 @@ class RecipeRecommendationDialog:
     def load_all_ingredients_background(self):
         try:
             self.ingredient_search.configure(state="disabled",
-                                             placeholder_text="Загрузка ВСЕХ ингредиентов...")
+                                             placeholder_text="Загрузка ингредиентов...")
 
             import time
             time.sleep(0.3)
 
             if self.recipe_service and self.recipe_service.loaded:
-                if hasattr(self.recipe_service, 'recipes'):
+                if hasattr(self.recipe_service, 'recipes') and self.recipe_service.recipes is not None:
                     try:
                         import pandas as pd
                         from collections import Counter
@@ -267,6 +277,7 @@ class RecipeRecommendationDialog:
                         ]
 
                     except Exception as e:
+                        print(f"Ошибка при загрузке ингредиентов: {e}")
                         ingredients = self.recipe_service.get_available_ingredients(top_n=2000)
                         self.available_ingredients_cache = ingredients
                 else:

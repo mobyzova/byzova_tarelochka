@@ -22,7 +22,7 @@ class ModelLoader:
             return
 
         try:
-            model_path = 'E:\\FoodClassificationProject\\models\\my_final_fast_cnn_10_classes.h5'
+            model_path = 'E:\\tarelochka\\byzova_kalashnikova_tarelochka\\models\\my_final_fast_cnn_10_classes.h5'
             if os.path.exists(model_path):
                 self.model = load_model(model_path)
                 self._model_loaded = True

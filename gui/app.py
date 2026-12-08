@@ -873,8 +873,8 @@ class ElegantFoodApp:
         if not hasattr(self, 'recipe_service') or self.recipe_service is None:
             try:
                 required_files = [
-                    './preprocessed/recipes_processed.pkl',
-                    './preprocessed/ingredient_mlb.pkl'
+                    'E:\\tarelochka\\byzova_kalashnikova_tarelochka\\preprocessed\\recipes_processed.pkl',
+                    'E:\\tarelochka\\byzova_kalashnikova_tarelochka\\preprocessed\\ingredient_mlb.pkl'
                 ]
 
                 missing_files = []

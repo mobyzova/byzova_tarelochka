@@ -1,0 +1,241 @@
+{% extends "base.html" %}
+
+{% block title %}Подбор рецептов — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section__header reveal">
+        <span class="section__label">Кулинарный помощник</span>
+        <h2 class="section__title">Подбор рецептов</h2>
+        <p class="section__desc">Найдите идеальные блюда по калориям и доступным ингредиентам</p>
+    </div>
+    
+    <div class="recipes-search">
+        <div class="search-filters">
+            <div class="filter-group">
+                <label><i class="fas fa-fire"></i> Целевые калории:</label>
+                <input type="number" id="targetCalories" value="500" min="100" max="2000" step="50">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-carrot"></i> Ингредиенты (через запятую):</label>
+                <input type="text" id="ingredientsInput" placeholder="курица, рис, помидоры...">
+            </div>
+            <button class="btn btn--primary" onclick="searchRecipes()">
+                <i class="fas fa-search"></i> Найти рецепты
+            </button>
+        </div>
+
+        <div class="recipes-results" id="recipesResults">
+            <div class="empty-state"><i class="fas fa-search"></i> Укажите параметры поиска и нажмите "Найти рецепты"</div>
+        </div>
+    </div>
+</section>
+
+<script>
+async function searchRecipes() {
+    const targetCalories = parseInt(document.getElementById('targetCalories').value);
+    const ingredientsInput = document.getElementById('ingredientsInput').value;
+    const ingredients = ingredientsInput.split(',').map(i => i.trim()).filter(i => i);
+    const resultsDiv = document.getElementById('recipesResults');
+
+    resultsDiv.innerHTML = '<div class="loading-spinner"><div class="spinner"></div><p><i class="fas fa-spinner fa-spin"></i> Ищем рецепты...</p></div>';
+
+    try {
+        const response = await fetch('/api/recipes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ target_calories: targetCalories, ingredients: ingredients })
+        });
+        const data = await response.json();
+
+        if (data.error) {
+            resultsDiv.innerHTML = `<div class="error-state"><i class="fas fa-exclamation-triangle"></i> ${data.error}</div>`;
+            return;
+        }
+
+        if (!data.recipes || data.recipes.length === 0) {
+            resultsDiv.innerHTML = `<div class="empty-state"><i class="fas fa-search"></i> Рецепты не найдены. Попробуйте другие параметры.</div>`;
+            return;
+        }
+
+        let html = '<div class="recipes-grid">';
+        data.recipes.forEach(recipe => {
+            const protein = recipe.protein || 0;
+            const carbs = recipe.carbs || recipe.carbohydrates || 0;
+            const fat = recipe.fat || 0;
+
+            html += `
+                <div class="recipe-card">
+                    <div class="recipe-card__header">
+                        <h3 class="recipe-card__title">${escapeHtml(recipe.name)}</h3>
+                        <div class="recipe-card__calories"><i class="fas fa-fire"></i> ${Math.round(recipe.calories)} ккал</div>
+                    </div>
+                    <div class="recipe-card__macros">
+                        <span><i class="fas fa-egg"></i> ${protein}г белков</span>
+                        <span><i class="fas fa-bread-slice"></i> ${carbs}г углеводов</span>
+                        <span><i class="fas fa-oil-can"></i> ${fat}г жиров</span>
+                    </div>
+                    ${recipe.match_percentage ? `
+                        <div class="recipe-card__match">
+                            <div class="match-bar">
+                                <div class="match-fill" style="width: ${recipe.match_percentage}%"></div>
+                            </div>
+                            <span><i class="fas fa-chart-line"></i> Совпадение: ${recipe.match_percentage.toFixed(1)}%</span>
+                        </div>
+                    ` : ''}
+                    ${recipe.ingredients ? `
+                        <div class="recipe-card__ingredients">
+                            <strong><i class="fas fa-list"></i> Ингредиенты:</strong>
+                            <p>${escapeHtml(recipe.ingredients.slice(0, 5).join(', '))}${recipe.ingredients.length > 5 ? '...' : ''}</p>
+                        </div>
+                    ` : ''}
+                    ${recipe.minutes ? `
+                        <div class="recipe-card__time">
+                            <i class="far fa-clock"></i> Время приготовления: ${recipe.minutes} минут
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        });
+        html += '</div>';
+
+        if (data.demo_mode) {
+            html += '<div class="demo-note"><i class="fas fa-info-circle"></i> Демо-режим: для полной базы рецептов настройте сервис рекомендаций</div>';
+        }
+
+        resultsDiv.innerHTML = html;
+
+    } catch (error) {
+        resultsDiv.innerHTML = `<div class="error-state"><i class="fas fa-exclamation-triangle"></i> Ошибка: ${error.message}</div>`;
+    }
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+</script>
+
+<style>
+.recipes-search {
+    max-width: 1000px;
+    margin: 0 auto;
+}
+.search-filters {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius-lg);
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: flex-end;
+}
+.filter-group {
+    flex: 1;
+    min-width: 180px;
+}
+.filter-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+    color: var(--navy);
+}
+.filter-group label i {
+    color: var(--terracotta);
+    margin-right: 0.3rem;
+}
+.filter-group input {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+}
+.recipes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+.recipe-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-card);
+    transition: transform 0.3s;
+}
+.recipe-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+.recipe-card__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+}
+.recipe-card__title { font-size: 1.1rem; color: var(--navy); margin: 0; }
+.recipe-card__calories { font-weight: 700; color: var(--terracotta); }
+.recipe-card__calories i { margin-right: 0.2rem; }
+.recipe-card__macros { display: flex; gap: 1rem; margin-bottom: 1rem; font-size: 0.85rem; flex-wrap: wrap; }
+.recipe-card__macros span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.recipe-card__match { margin: 1rem 0; }
+.match-bar {
+    background: #e0e0e0;
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+.match-fill {
+    background: var(--sage);
+    height: 100%;
+    transition: width 0.3s;
+}
+.recipe-card__ingredients { font-size: 0.85rem; color: var(--navy-light); margin: 0.75rem 0; }
+.recipe-card__ingredients i { color: var(--terracotta); margin-right: 0.3rem; }
+.recipe-card__time { font-size: 0.8rem; color: var(--sage); margin-top: 0.5rem; }
+.recipe-card__time i { margin-right: 0.3rem; }
+.empty-state, .error-state {
+    text-align: center;
+    padding: 3rem;
+    background: white;
+    border-radius: var(--radius-lg);
+    color: var(--navy-light);
+}
+.empty-state i, .error-state i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+    color: var(--terracotta);
+}
+.loading-spinner {
+    text-align: center;
+    padding: 3rem;
+}
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid var(--cream);
+    border-top-color: var(--terracotta);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.demo-note {
+    text-align: center;
+    padding: 1rem;
+    margin-top: 1rem;
+    background: #fff3cd;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+}
+.demo-note i {
+    color: #856404;
+    margin-right: 0.3rem;
+}
+</style>
+{% endblock %}

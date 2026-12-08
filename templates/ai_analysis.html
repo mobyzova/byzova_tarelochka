@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}AI Анализ — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="section__header reveal">
+        <span class="section__label">Искусственный интеллект</span>
+        <h2 class="section__title">AI Анализ рациона</h2>
+        <p class="section__desc">Получите персонализированные рекомендации от нашего AI-диетолога</p>
+    </div>
+    
+    <div class="ai-actions">
+        <button class="btn btn--primary" id="analyzeBtn" onclick="runAiAnalysis()">
+            <i class="fas fa-brain"></i> Запустить AI анализ
+        </button>
+    </div>
+
+    <div class="ai-result" id="aiResult" style="display: none;">
+        <div class="ai-result__header">
+            <span class="section__label">Результат анализа</span>
+            <button class="copy-btn" onclick="copyToClipboard()">
+                <i class="fas fa-copy"></i> Копировать
+            </button>
+        </div>
+        <div class="ai-result__content" id="aiContent">
+        </div>
+    </div>
+
+    <div class="loading-spinner" id="loadingSpinner" style="display: none;">
+        <div class="spinner"></div>
+        <p>Анализируем ваш рацион...</p>
+    </div>
+
+    <div class="ai-status" id="aiStatus">
+        <i class="fas fa-info-circle"></i> Анализ учитывает ваш профиль и историю питания
+    </div>
+</section>
+
+<script>
+async function runAiAnalysis() {
+    const btn = document.getElementById('analyzeBtn');
+    const spinner = document.getElementById('loadingSpinner');
+    const resultDiv = document.getElementById('aiResult');
+    const contentDiv = document.getElementById('aiContent');
+    const statusDiv = document.getElementById('aiStatus');
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Анализируем...';
+    spinner.style.display = 'block';
+    resultDiv.style.display = 'none';
+    statusDiv.style.display = 'none';
+
+    try {
+        const response = await fetch('/api/ai_analysis');
+        const data = await response.json();
+
+        contentDiv.innerHTML = data.analysis.replace(/\n/g, '<br>');
+        resultDiv.style.display = 'block';
+
+    } catch (error) {
+        contentDiv.innerHTML = `<div class="error-state"><i class="fas fa-exclamation-triangle"></i> Ошибка: ${error.message}</div>`;
+        resultDiv.style.display = 'block';
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-brain"></i> Запустить AI анализ';
+        spinner.style.display = 'none';
+        statusDiv.style.display = 'flex';
+    }
+}
+
+function copyToClipboard() {
+    const content = document.getElementById('aiContent').innerText;
+    navigator.clipboard.writeText(content);
+    alert('Результат скопирован в буфер обмена');
+}
+</script>
+
+<style>
+.ai-actions {
+    margin-bottom: 2rem;
+}
+.ai-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(129, 178, 154, 0.1);
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    color: var(--navy-light);
+    margin-top: 2rem;
+}
+.ai-status i {
+    color: var(--sage);
+    font-size: 1rem;
+}
+.ai-result {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+}
+.ai-result__header {
+    background: var(--navy);
+    color: white;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.ai-result__header .section__label {
+    color: var(--sage-light);
+    margin-bottom: 0;
+}
+.copy-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-sm);
+    color: white;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.3s;
+}
+.copy-btn:hover {
+    background: rgba(255,255,255,0.3);
+}
+.ai-result__content {
+    padding: 2rem;
+    line-height: 1.8;
+    font-size: 1rem;
+    color: var(--navy);
+}
+.loading-spinner {
+    text-align: center;
+    padding: 3rem;
+}
+.spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid var(--cream);
+    border-top-color: var(--terracotta);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+.error-state {
+    text-align: center;
+    padding: 2rem;
+    color: var(--terracotta);
+}
+.error-state i {
+    font-size: 2rem;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+</style>
+{% endblock %}

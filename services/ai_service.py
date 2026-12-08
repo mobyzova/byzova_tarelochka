@@ -3,7 +3,7 @@ import re
 
 class AIService:
     def __init__(self):
-        self.api_key = "cpk_403ff693ca1748f1be9bcbf2b488b098.7e9c19dc143a522984c231cce23c424c.xHkl5G3a6wl8pzoK7r43wzUTsuNkICAA"
+        self.api_key = "cpk_e8c60b3ffe19494eaeb34b9b16b3f1d2.7e9c19dc143a522984c231cce23c424c.Tn75CqWywG9BOPdHb7LmHpXdQ4vlWNBv"
         self.api_url = "https://llm.chutes.ai/v1/chat/completions"
 
     def get_recommendations(self, prompt):
@@ -13,7 +13,7 @@ class AIService:
         }
 
         data = {
-            "model": "deepseek-ai/DeepSeek-R1",
+            "model": "deepseek-ai/DeepSeek-V3.2-TEE", #deepseek-ai/DeepSeek-V3.2-TEE
             "messages": [
                 {
                     "role": "system",

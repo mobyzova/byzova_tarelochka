@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Анализ пищи — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="section analyze">
+    <div class="section__header reveal">
+        <span class="section__label">Анализ по фото</span>
+        <h2 class="section__title">Что в тарелке?</h2>
+        <p class="section__desc">Загрузите фото еды, и нейросеть определит блюдо и его питательную ценность</p>
+    </div>
+    
+    <div class="analyze__layout">
+        <div class="upload-card reveal">
+            <div class="upload-card__area" id="uploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Нажмите или перетащите фото</p>
+                <span>JPG, PNG до 10MB</span>
+            </div>
+            <input type="file" id="fileInput" accept="image/*" style="display: none">
+            <div class="upload-card__preview" id="imagePreview" style="display: none;">
+                <img id="previewImg" alt="Предпросмотр">
+                <button class="remove-btn" id="removeImage"><i class="fas fa-times"></i></button>
+            </div>
+            <button class="btn btn--primary analyze-btn" id="analyzeBtn" disabled>Анализировать</button>
+        </div>
+        
+        <div class="result-card reveal reveal-delay-1" id="resultCard" style="display: none;">
+            <div class="result-card__header">
+                <span class="section__label">Результат</span>
+                <h3 id="foodName">-</h3>
+            </div>
+            <div class="result-card__confidence">
+                <span>Точность распознавания</span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="confidenceFill" style="width: 0%"></div>
+                </div>
+                <span id="confidenceValue">0%</span>
+            </div>
+            <div class="result-card__nutrition">
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Калории</span>
+                    <span class="nutrition-value" id="caloriesValue">0</span>
+                    <span class="nutrition-unit">ккал</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Белки</span>
+                    <span class="nutrition-value" id="proteinValue">0</span>
+                    <span class="nutrition-unit">г</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Углеводы</span>
+                    <span class="nutrition-value" id="carbsValue">0</span>
+                    <span class="nutrition-unit">г</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Жиры</span>
+                    <span class="nutrition-value" id="fatValue">0</span>
+                    <span class="nutrition-unit">г</span>
+                </div>
+                <div class="nutrition-item">
+                    <span class="nutrition-label">Оценка</span>
+                    <span class="nutrition-value" id="healthScore">0</span>
+                    <span class="nutrition-unit">/10</span>
+                </div>
+            </div>
+            <button class="btn btn--sage" id="addToDietBtn">Добавить в рацион</button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const previewContainer = document.getElementById('imagePreview');
+const previewImg = document.getElementById('previewImg');
+const removeBtn = document.getElementById('removeImage');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const resultCard = document.getElementById('resultCard');
+
+let currentImageData = null;
+
+uploadArea.addEventListener('click', () => fileInput.click());
+uploadArea.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadArea.classList.add('dragover');
+});
+uploadArea.addEventListener('dragleave', () => uploadArea.classList.remove('dragover'));
+uploadArea.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadArea.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) handleFile(file);
+});
+
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+});
+
+removeBtn.addEventListener('click', () => {
+    previewContainer.style.display = 'none';
+    uploadArea.style.display = 'flex';
+    analyzeBtn.disabled = true;
+    currentImageData = null;
+});
+
+function handleFile(file) {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewContainer.style.display = 'flex';
+        uploadArea.style.display = 'none';
+        analyzeBtn.disabled = false;
+        currentImageData = e.target.result.split(',')[1];
+    };
+    reader.readAsDataURL(file);
+}
+
+analyzeBtn.addEventListener('click', async () => {
+    if (!currentImageData) return;
+    
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Анализируем...';
+    
+    try {
+        const response = await fetch('/api/analyze', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: currentImageData })
+        });
+        const data = await response.json();
+        
+        if (data.error) {
+            alert('Ошибка: ' + data.error);
+            return;
+        }
+        
+        document.getElementById('foodName').innerHTML = data.food_name;
+        document.getElementById('confidenceFill').style.width = data.confidence + '%';
+        document.getElementById('confidenceValue').innerHTML = data.confidence.toFixed(1) + '%';
+        document.getElementById('caloriesValue').innerHTML = data.calories;
+        document.getElementById('proteinValue').innerHTML = data.protein;
+        document.getElementById('carbsValue').innerHTML = data.carbs;
+        document.getElementById('fatValue').innerHTML = data.fat;
+        document.getElementById('healthScore').innerHTML = data.health_score;
+        
+        resultCard.style.display = 'block';
+        
+        document.getElementById('addToDietBtn').onclick = () => addToDiet(data);
+        
+    } catch (error) {
+        alert('Ошибка: ' + error.message);
+    } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = 'Анализировать';
+    }
+});
+
+async function addToDiet(data) {
+    try {
+        const response = await fetch('/api/add_meal', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: data.food_name.replace(/ /g, '_').toLowerCase(),
+                calories: data.calories,
+                protein: data.protein,
+                carbs: data.carbs,
+                fat: data.fat,
+                health_score: data.health_score
+            })
+        });
+        const result = await response.json();
+        alert(result.message);
+        updateSidebarStats();
+    } catch (error) {
+        alert('Ошибка: ' + error.message);
+    }
+}
+</script>
+{% endblock %}

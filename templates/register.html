@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Регистрация — Тарелочка{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-icon">
+                    <i class="fas fa-utensils"></i>
+                </div>
+                <h1>Создать аккаунт</h1>
+                <p>Начните путь к здоровому питанию</p>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="auth-alert auth-alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Имя пользователя</label>
+                    <input type="text" name="username" class="form-control" placeholder="ivan123" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="ivan@example.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Пароль</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-check-circle"></i> Подтвердите пароль</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••" required>
+                </div>
+
+                <button type="submit" class="btn-auth">
+                    <i class="fas fa-user-plus"></i> Зарегистрироваться
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Уже есть аккаунт? <a href="{{ url_for('login_page') }}">Войти</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+.auth-section {
+    min-height: calc(100vh - 200px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+
+.auth-container {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+}
+
+.auth-card {
+    background: white;
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow: 0 20px 40px rgba(61, 64, 91, 0.12);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #E07A5F 0%, #c4603f 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+}
+
+.auth-icon i {
+    font-size: 28px;
+    color: white;
+}
+
+.auth-header h1 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #3D405B;
+    margin-bottom: 0.5rem;
+}
+
+.auth-header p {
+    font-size: 0.9rem;
+    color: #5A5A5A;
+}
+
+.auth-alert {
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+}
+
+.auth-alert-success {
+    background: rgba(129, 178, 154, 0.15);
+    color: #5f8e73;
+    border-left: 3px solid #81B29A;
+}
+
+.auth-alert-warning, .auth-alert-danger {
+    background: rgba(224, 122, 95, 0.1);
+    color: #c4603f;
+    border-left: 3px solid #E07A5F;
+}
+
+.auth-alert-info {
+    background: rgba(61, 64, 91, 0.08);
+    color: #3D405B;
+    border-left: 3px solid #3D405B;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.auth-form .form-group {
+    margin-bottom: 0;
+}
+
+.auth-form label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: #3D405B;
+    margin-bottom: 0.5rem;
+}
+
+.auth-form label i {
+    width: 18px;
+    color: #E07A5F;
+}
+
+.auth-form .form-control {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    font-size: 0.95rem;
+    transition: all 0.3s;
+    background: white;
+}
+
+.auth-form .form-control:focus {
+    outline: none;
+    border-color: #E07A5F;
+    box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.1);
+}
+
+.btn-auth {
+    width: 100%;
+    padding: 0.9rem;
+    background: #E07A5F;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.btn-auth:hover {
+    background: #c4603f;
+    transform: translateY(-1px);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #EDF2F7;
+    font-size: 0.85rem;
+    color: #5A5A5A;
+}
+
+.auth-footer a {
+    color: #E07A5F;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 640px) {
+    .auth-section {
+        padding: 1rem;
+    }
+
+    .auth-card {
+        padding: 1.75rem;
+    }
+
+    .auth-header h1 {
+        font-size: 1.5rem;
+    }
+
+    .auth-icon {
+        width: 52px;
+        height: 52px;
+    }
+
+    .auth-icon i {
+        font-size: 22px;
+    }
+}
+</style>
+{% endblock %}
